@@ -13,6 +13,12 @@ target_include_directories(imfiledialog PUBLIC
 	$<INSTALL_INTERFACE:include>
 )
 target_compile_features(imfiledialog PUBLIC cxx_std_17)
+# Upstream stores path::u8string() in std::string, which C++20 breaks by
+# returning std::u8string. Keep the C++17 meaning of u8 strings in the library's
+# own source; ImFileDialog.h has no u8 strings, so consumers are unaffected.
+target_compile_options(imfiledialog PRIVATE
+	$<IF:$<CXX_COMPILER_ID:MSVC>,/Zc:char8_t-,-fno-char8_t>
+)
 target_link_libraries(imfiledialog PRIVATE imgui::imgui stb::stb)
 
 if(WIN32)
